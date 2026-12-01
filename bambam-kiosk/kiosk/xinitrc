@@ -1,0 +1,8 @@
+#!/bin/sh
+# vc4 HDMI colour matrix (CTM) comes up all-zero on this Pi 3 + xserver -> black picture.
+# Force identity before starting BamBam. Float form first, fixed-point form as fallback.
+xrandr --output HDMI-1 --set CTM "1,0,0,0,1,0,0,0,1" 2>/dev/null \
+  || xrandr --output HDMI-1 --set CTM "0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1" 2>/dev/null
+xset s off
+xset -dpms
+exec /usr/games/bambam
