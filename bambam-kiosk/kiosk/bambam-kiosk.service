@@ -1,0 +1,28 @@
+[Unit]
+Description=BamBam toddler kiosk on tty1
+After=systemd-user-sessions.service plymouth-quit-wait.service
+Conflicts=getty@tty1.service
+StartLimitIntervalSec=0
+
+[Service]
+User=kid
+PAMName=login
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty
+StandardOutput=tty
+StandardError=journal
+UtmpIdentifier=tty1
+UtmpMode=user
+# Clear a stale display :0 lock left by a killed X server, so X always gets :0.
+ExecStartPre=-/bin/rm -f /tmp/.X0-lock /tmp/.X11-unix/X0
+ExecStartPre=/bin/sh -c 'if [ ! -x /usr/games/bambam ] || [ ! -x /usr/bin/startx ]; then printf "\\n\\nBamBam is not installed: first-boot setup failed (no network?).\\nConnect Ethernet, then over SSH run: sudo cloud-init clean --logs --reboot\\n"; sleep 60; exit 1; fi'
+ExecStart=/usr/bin/startx /etc/bambam-kiosk/xinitrc -- :0 -nocursor
+Restart=always
+RestartSec=2
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target
